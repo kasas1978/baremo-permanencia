@@ -206,6 +206,26 @@ document.addEventListener('input',e=>{if(e.target.id==='esp'&&e.target.value){$(
 $('sexo').addEventListener('change',()=>{fillFis();update();});
 update();go(0);
 </script>
+<script>
+/* aviso-version */
+(function(){
+  var APP_VER=1;
+  var bar=document.createElement('div');
+  bar.setAttribute('role','status'); bar.hidden=true;
+  bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:10000;background:#f97316;color:#fff;font:800 15px system-ui,sans-serif;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between';
+  bar.innerHTML='<span>🔄 Versión nueva disponible</span><button type="button" style="background:#fff;color:#7e22ce;border:0;border-radius:8px;padding:8px 14px;min-height:40px;font:900 15px system-ui,sans-serif">Actualizar</button>';
+  document.body.appendChild(bar);
+  function chk(){fetch('index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+    var m=t.match(/var APP_VER=(\d+);/); if(m&&parseInt(m[1],10)>APP_VER) bar.hidden=false;}).catch(function(){});}
+  bar.querySelector('button').onclick=function(){
+    var p=[]; if(navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}));
+    if(window.caches) p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));
+    Promise.all(p).catch(function(){}).then(function(){location.reload()});};
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
+  window.addEventListener('focus',chk); window.addEventListener('pageshow',chk);
+  setInterval(chk,300000); chk();
+})();
+</script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 <!-- instalar-app -->
 <script>
