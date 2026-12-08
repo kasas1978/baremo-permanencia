@@ -59,6 +59,7 @@ tr.tot td{font-weight:700;color:var(--or)}
 <div id="form"></div>
 <p class="sub">Todo se calcula en tu dispositivo; no se guarda ningún dato.</p>
 <p class="note">Herramienta orientativa basada en la hoja de cálculo original (baremo de la hoja original; cortes ET 2026 estimados; marcas de la Orden DEF/15/2026). Si hay diferencia con la convocatoria oficial, manda la convocatoria.</p>
+<p id="vis" class="note" hidden style="text-align:center;opacity:.85"></p>
 </main>
 
 <div id="nav"><div class="w">
@@ -209,7 +210,7 @@ update();go(0);
 <script>
 /* aviso-version */
 (function(){
-  var APP_VER=1;
+  var APP_VER=2;
   var bar=document.createElement('div');
   bar.setAttribute('role','status'); bar.hidden=true;
   bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:10000;background:#f97316;color:#fff;font:800 15px system-ui,sans-serif;padding:10px 12px;display:none;gap:10px;align-items:center;justify-content:space-between';
@@ -276,7 +277,7 @@ update();go(0);
 <script>
 /* novedades: en cada versión nueva cambia NOV.id y NOV.items; se muestra una sola vez a cada usuario */
 (function(){
-  var NOV={id:'2026-12-03b',items:['Al abrir la web sale un aviso de cómo instalar la app, hasta que la instales.']};
+  var NOV={id:'2026-12-09',items:['Al final de la página se ven, de forma discreta, cuántas veces se ha abierto la app y cuántos dispositivos la tienen instalada. Las visitas se cuentan de forma anónima, sin datos personales.','Al abrir la web sale un aviso de cómo instalar la app, hasta que la instales.']};
   var key='novedades-'+location.host, last=null;
   try{last=localStorage.getItem(key)}catch(e){}
   if(last===NOV.id) return;
@@ -289,6 +290,41 @@ update();go(0);
     o.querySelector('button').onclick=function(){try{localStorage.setItem(key,NOV.id)}catch(e){} o.remove()};
     document.body.appendChild(o);
   },700);
+})();
+</script>
+<script>
+// Contadores GoatCounter: visitas e instalaciones (no cuenta los dispositivos con noContar) y números visibles al pie
+(function(){
+  var K='noContar',ls=window.localStorage,off=function(){try{return ls.getItem(K)==='1'}catch(e){return false}};
+  function poner(v){try{v?ls.setItem(K,'1'):ls.removeItem(K)}catch(e){}}
+  function aviso(t){var d=document.createElement('div');d.setAttribute('role','status');d.textContent=t;
+    d.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10002;max-width:90%;background:#1f2937;color:#fff;border:2px solid #f97316;border-radius:12px;padding:10px 14px;font:700 14px system-ui,sans-serif;text-align:center';
+    document.body.appendChild(d);setTimeout(function(){d.remove()},3500)}
+  var q=location.search;
+  if(/[?&]yo=no\b/.test(q)){poner(false);aviso('Este dispositivo vuelve a contar en las estadísticas.')}
+  else if(/[?&]yo\b/.test(q)){poner(true);aviso('Este dispositivo ya no cuenta en las estadísticas.')}
+  var p=document.getElementById('vis'),n=0,t;
+  [document.getElementById('ver'),p].forEach(function(v){if(!v)return;v.addEventListener('click',function(){
+    clearTimeout(t);t=setTimeout(function(){n=0},1500);
+    if(++n>=5){n=0;var x=!off();poner(x);aviso(x?'Este dispositivo ya no cuenta en las estadísticas.':'Este dispositivo vuelve a contar en las estadísticas.')}
+  })});
+  // Números visibles (leer el contador no suma visitas); sin conexión se enseñan los últimos guardados
+  if(p){
+    var D={v:'',i:''},B='https://kasas1978.goatcounter.com/counter/';
+    try{D.v=ls.getItem('gcVisitas')||'';D.i=ls.getItem('gcInst')||''}catch(e){}
+    var pinta=function(){var a=[];if(D.v)a.push('👁 '+D.v+' visitas');if(D.i)a.push('📲 '+D.i+' instalaciones');p.textContent=a.join(' · ');p.hidden=!a.length};
+    var pide=function(ruta,k,clave){fetch(B+ruta+'.json').then(function(r){return r.json()}).then(function(j){
+      if(!j||!j.count)return;D[k]=j.count;try{ls.setItem(clave,j.count)}catch(e){}pinta()}).catch(function(){})};
+    pinta();pide('%2Fbaremo','v','gcVisitas');pide('instalacion-baremo','i','gcInst');
+  }
+  if(off())return;
+  // Visita en cada apertura
+  new Image().src='https://kasas1978.goatcounter.com/count?p=%2Fbaremo&t=Baremo%20permanencia&rnd='+Date.now();
+  // Una sola vez por dispositivo, al abrir la app instalada (si falla, se reintenta en la siguiente apertura)
+  try{if((matchMedia('(display-mode: standalone)').matches||navigator.standalone)&&!ls.getItem('gcInstalada')){
+    var g=new Image();g.onload=function(){try{ls.setItem('gcInstalada','1')}catch(x){}};
+    g.src='https://kasas1978.goatcounter.com/count?p=instalacion-baremo&t=Instalaci%C3%B3n%20Baremo%20permanencia&e=true&rnd='+Date.now();
+  }}catch(x){}
 })();
 </script>
 </body>
