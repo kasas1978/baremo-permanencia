@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://baremo.appsfas.com/sitemap.xml
