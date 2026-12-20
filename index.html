@@ -232,7 +232,7 @@ update();go(0);
 <script>
 /* aviso-version */
 (function(){
-  var APP_VER=5;
+  var APP_VER=6;
   var bar=document.createElement('div');
   bar.setAttribute('role','status'); bar.hidden=true;
   bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:10000;background:#f97316;color:#fff;font:800 15px system-ui,sans-serif;padding:10px 12px;display:none;gap:10px;align-items:center;justify-content:space-between';
@@ -335,7 +335,7 @@ update();go(0);
     var D={v:'',i:''},B='https://kasas1978.goatcounter.com/counter/';
     try{D.v=ls.getItem('gcVisitas')||'';D.i=ls.getItem('gcInst')||''}catch(e){}
     var pinta=function(){var a=[];if(D.v)a.push('👁 '+D.v+' visitas');if(D.i)a.push('📲 '+D.i+' instalaciones');p.textContent=a.join(' · ');p.hidden=!a.length};
-    var pide=function(ruta,k,clave){fetch(B+ruta+'.json').then(function(r){return r.json()}).then(function(j){
+    var pide=function(ruta,k,clave){fetch(B+ruta+'.json?start=2020-01-01&end='+new Date(Date.now()+864e5).toISOString().slice(0,10)).then(function(r){return r.json()}).then(function(j){
       if(!j||!j.count)return;D[k]=j.count;try{ls.setItem(clave,j.count)}catch(e){}pinta()}).catch(function(){})};
     pinta();pide('%2Fbaremo','v','gcVisitas');pide('instalacion-baremo','i','gcInst');
   }
